@@ -1,0 +1,4 @@
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:previewImage="@drawable/dream_preview"
+    android:showClockAndComplications="false"
+    android:settingsActivity="au.djw.mandelbrot/au.djw.mandelbrot.MainActivity" />
