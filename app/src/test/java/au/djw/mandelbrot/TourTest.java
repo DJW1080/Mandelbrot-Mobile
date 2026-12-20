@@ -52,6 +52,40 @@ public class TourTest {
         }
     }
 
+    @Test public void holdZoomUsesElapsedTimeAndLimitsStalls() {
+        for (int frames : new int[]{10, 30, 60, 90, 120}) {
+            double zoom = 1;
+            for (int i = 0; i < frames; i++) {
+                long elapsed = (i + 1) * 1000 / frames - i * 1000 / frames;
+                assertTrue(Tour.holdFactor(elapsed) > 1);
+                zoom *= Tour.holdFactor(elapsed);
+            }
+            assertEquals(2, zoom, 3e-14);
+        }
+        assertEquals(1, Tour.holdFactor(0), 0);
+        assertEquals(Tour.holdFactor(100), Tour.holdFactor(3000), 0);
+    }
+
+    @Test public void holdingKeepsTheOffCentrePointFixedAtArbitraryDepth() {
+        for (boolean full : new boolean[]{false, true}) {
+            for (double aspect : new double[]{.46, 1.26, 2.2}) {
+                Tour tour = new Tour();
+                tour.goTo(BigDecimal.ZERO, BigDecimal.ONE, new BigDecimal("1e1000"));
+                Frame before = tour.frame(aspect,full);
+                BigDecimal x = new BigDecimal(".325"), y = new BigDecimal("-.15");
+                for (int i = 0; i < 150; ++i) {
+                    tour.transform(aspect,full,.325,-.15,.325,-.15,Tour.holdFactor(20));
+                }
+                Frame after = tour.frame(aspect,full);
+                assertEquals(8,after.scaleFrom(before), 2e-13);
+                assertEquals(0,before.x().add(before.span().multiply(x))
+                        .compareTo(after.x().add(after.span().multiply(x))));
+                assertEquals(0,before.y().add(before.span().multiply(y))
+                        .compareTo(after.y().add(after.span().multiply(y))));
+            }
+        }
+    }
+
     @Test public void homeKeepsPreferencesAndAllTheOptionalPresets() {
         Tour tour = new Tour();
         tour.select(2);

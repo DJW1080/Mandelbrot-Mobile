@@ -27,6 +27,7 @@ public final class MainActivity extends Activity {
     Library library;
     Tour tour;
     FractalView canvas;
+    private Navigation navigation;
     JuliaPicker julia;
     Browser browser;
     boolean fullScreen;
@@ -34,7 +35,7 @@ public final class MainActivity extends Activity {
     private LinearLayout root, header, body, stage, player;
     private FrameLayout viewport;
     private ImageButton previous, play, next, bookmark;
-    private TextView title, meta;
+    private TextView title, meta, magnification;
     private SeekBar timeline;
     private BigDecimal zoomStart;
     private Coordinates coordinates;
@@ -76,12 +77,26 @@ public final class MainActivity extends Activity {
         stage = ui.column();
         viewport = new FrameLayout(this);
         canvas = new FractalView(this);
-        canvas.setOnTouchListener(new Navigation(this));
+        navigation = new Navigation(this);
+        canvas.setOnTouchListener(navigation);
         canvas.setOnClickListener(v -> toggleFull());
         canvas.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
+            if (r-l != or-ol || b-t != ob-ot) navigation.cancel();
             if (r > l && b > t) update(playing);
         });
         viewport.addView(canvas, MATCH, MATCH);
+        // Solid regions give no visual motion cue during a hold. Show the
+        // magnification only while the usual readout is hidden in full screen.
+        magnification = ui.label("", 15, MINT, true);
+        magnification.setGravity(Gravity.CENTER);
+        magnification.setMinWidth(ui.dp(76));
+        magnification.setBackground(ui.tile(18, 0x36ffffff, 0xdd090e27));
+        ui.pad(magnification, 14, 7);
+        magnification.setVisibility(View.GONE);
+        FrameLayout.LayoutParams level = new FrameLayout.LayoutParams(WRAP, WRAP,
+                Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        level.topMargin = ui.dp(40);
+        viewport.addView(magnification,level);
         TextView rendering = ui.label("Rendering…", 13, MINT, true);
         rendering.setBackground(ui.tile(12, 0x36ffffff, 0xdd090e27));
         ui.pad(rendering, 12, 6);
@@ -226,6 +241,7 @@ public final class MainActivity extends Activity {
     }
 
     void toggleFull() {
+        navigation.cancel();
         fullScreen = !fullScreen;
         applyMode();
         if (!fullScreen && browser.selected != 0) browser.tab(0);
@@ -233,9 +249,9 @@ public final class MainActivity extends Activity {
 
     private void applyMode() {
         int visibility = fullScreen ? View.GONE : View.VISIBLE;
-        canvas.setContentDescription(fullScreen
-                ? "Fractal. Tap for controls and presets. Drag to pan, pinch or double tap to zoom."
-                : "Fractal. Tap for full screen. Drag to pan, pinch or double tap to zoom.");
+        canvas.setContentDescription((fullScreen
+                ? "Fractal. Tap for controls and presets. " : "Fractal. Tap for full screen. ")
+                + "Hold to zoom in and release to stop. Drag to pan, pinch or double tap to zoom.");
         header.setVisibility(visibility);
         player.setVisibility(visibility);
         browser.panel.setVisibility(visibility);
@@ -317,7 +333,7 @@ public final class MainActivity extends Activity {
     void update(boolean moving) {
         canvas.removeCallbacks(animate);
         if (playing && !paused) canvas.postDelayed(animate,32);
-        canvas.setKeepScreenOn(playing && !paused);
+        canvas.setKeepScreenOn((playing || navigation.holding()) && !paused);
         canvas.setTouring(playing);
         canvas.show(frame(), moving || playing);
         if (manualButtons != tour.manual) {
@@ -341,6 +357,10 @@ public final class MainActivity extends Activity {
             timeline.setProgress(tour.manual ? 500 : (int)Math.round(1000 * tour.position));
         if (!tour.title().contentEquals(title.getText())) title.setText(tour.title());
         String subtitle = Tour.zoom(tour.span);
+        boolean showLevel = fullScreen && navigation.holding();
+        magnification.setVisibility(showLevel ? View.VISIBLE : View.GONE);
+        if (showLevel && !subtitle.contentEquals(magnification.getText()))
+            magnification.setText(subtitle);
         if (!compactPanel) subtitle += (compactPlayer ? " · " : "   ·   ") +
                 (tour.manual ? "Free view" : (compactPlayer ? "" : tour.repeat ? "Repeat " : "Tour ")
                 + (tour.index()+1) + " / " + Tour.ORDER.length);
@@ -365,10 +385,16 @@ public final class MainActivity extends Activity {
         update(playing);
     }
 
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && navigation != null) navigation.cancel();
+    }
+
     @Override protected void onPause() {
         paused = true;
         canvas.removeCallbacks(animate);
         canvas.setActive(false);
+        navigation.cancel();
         canvas.setKeepScreenOn(false);
         library.remember(tour);
         super.onPause();
