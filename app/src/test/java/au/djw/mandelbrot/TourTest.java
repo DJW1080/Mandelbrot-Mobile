@@ -32,6 +32,26 @@ public class TourTest {
         assertEquals(start,tour.frame(WIDE));
     }
 
+    @Test public void fullScreenFitsTheWholeSetAndKeepsTheTappedPointFixed() {
+        for (double aspect : new double[]{.46, 1, WIDE, 2.2}) {
+            Tour tour = new Tour();
+            Frame initial = tour.frame(aspect, true);
+            double width = initial.span().doubleValue();
+            assertTrue(initial.x().doubleValue() - width/2 < -2);
+            assertTrue(initial.x().doubleValue() + width/2 > .5);
+            assertTrue(width / aspect > 2.26);
+            assertTrue(width < tour.frame(aspect).span().doubleValue());
+            tour.transform(aspect, true, .25, -.1, .25, -.1, 2);
+            Frame zoomed = tour.frame(aspect, true);
+            assertEquals(width/2, zoomed.span().doubleValue(), 1e-15);
+            assertEquals(initial.x().doubleValue() + width*.25,
+                    zoomed.x().doubleValue() + width*.125, 1e-15);
+            assertEquals(-width*.1, zoomed.y().doubleValue() - width*.05, 1e-15);
+            assertEquals(zoomed.centre(), tour.frame(1.26, false).centre());
+            assertEquals("2×", Tour.zoom(tour.span));
+        }
+    }
+
     @Test public void homeKeepsPreferencesAndAllTheOptionalPresets() {
         Tour tour = new Tour();
         tour.select(2);

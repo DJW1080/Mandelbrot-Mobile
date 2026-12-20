@@ -77,7 +77,6 @@ public final class MainActivity extends Activity {
         viewport = new FrameLayout(this);
         canvas = new FractalView(this);
         canvas.setOnTouchListener(new Navigation(this));
-        canvas.setContentDescription("Fractal preview. Drag, pinch or double tap to explore.");
         canvas.setOnClickListener(v -> toggleFull());
         canvas.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
             if (r > l && b > t) update(playing);
@@ -106,9 +105,11 @@ public final class MainActivity extends Activity {
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
             if (b-t != ob-ot || r-l != or-ol) root.post(this::sizeStage);
         });
-        fullScreen = state != null && state.getBoolean("full");
+        // Preserve the current layout during rotation and activity recreation.
+        fullScreen = state == null || state.getBoolean("full", true);
         playing = state != null && state.getBoolean("playing") && !tour.manual;
-        browser.tab(state == null ? 0 : state.getInt("tab"));
+        // Leave thumbnail rendering idle until the panel is first revealed.
+        if (!fullScreen) browser.tab(state.getInt("tab", 0));
         setContentView(root);
         applyMode();
         update(false);
@@ -208,7 +209,9 @@ public final class MainActivity extends Activity {
     }
 
     private void sizeStage() {
-        int available = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom() - header.getHeight();
+        // On the first reveal the previously hidden header has no measured height.
+        int available = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom()
+                - header.getLayoutParams().height;
         if (available <= 0) available = ui.dp(getResources().getConfiguration().screenHeightDp - 100);
         LinearLayout.LayoutParams params;
         if (landscape) params = ui.weight(0, MATCH);
@@ -225,10 +228,14 @@ public final class MainActivity extends Activity {
     void toggleFull() {
         fullScreen = !fullScreen;
         applyMode();
+        if (!fullScreen && browser.selected != 0) browser.tab(0);
     }
 
     private void applyMode() {
         int visibility = fullScreen ? View.GONE : View.VISIBLE;
+        canvas.setContentDescription(fullScreen
+                ? "Fractal. Tap for controls and presets. Drag to pan, pinch or double tap to zoom."
+                : "Fractal. Tap for full screen. Drag to pan, pinch or double tap to zoom.");
         header.setVisibility(visibility);
         player.setVisibility(visibility);
         browser.panel.setVisibility(visibility);
@@ -248,14 +255,14 @@ public final class MainActivity extends Activity {
 
     private double aspect() { return canvas.getWidth() > 0 && canvas.getHeight() > 0 ?
             (double)canvas.getWidth()/canvas.getHeight() : 1; }
-    Frame frame() { return tour.frame(aspect()); }
+    Frame frame() { return tour.frame(aspect(), fullScreen); }
 
     void editCoordinates() { coordinates.show(null); }
 
     void transform(double oldX, double oldY, double x, double y, double factor) {
         playing = false;
         double w = canvas.getWidth(), h = canvas.getHeight();
-        tour.transform(aspect(), oldX/w-.5, (.5*h-oldY)/w, x/w-.5, (.5*h-y)/w, factor);
+        tour.transform(aspect(), fullScreen, oldX/w-.5, (.5*h-oldY)/w, x/w-.5, (.5*h-y)/w, factor);
         update(true);
     }
 

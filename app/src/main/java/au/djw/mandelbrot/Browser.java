@@ -36,7 +36,7 @@ final class Browser {
     private final Studio studio;
     private EditText pendingName;
     final LinearLayout panel;
-    int selected, highlighted = -1;
+    int selected = -1, highlighted = -1;
 
     Browser(MainActivity activity) {
         host = activity;

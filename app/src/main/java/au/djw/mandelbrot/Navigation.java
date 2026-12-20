@@ -21,7 +21,7 @@ final class Navigation extends GestureDetector.SimpleOnGestureListener implement
 
     @Override public boolean onDown(MotionEvent e) { return true; }
     @Override public boolean onSingleTapConfirmed(MotionEvent e) {
-        if (host.fullScreen) host.canvas.performClick();
+        host.canvas.performClick();
         return true;
     }
 

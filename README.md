@@ -1,22 +1,22 @@
 # Mandelbrot for Android
 
-Each fresh launch shows the whole Mandelbrot set at 1×. Pinch or double tap
-anywhere to start exploring. The camera adds precision as you go deeper.
-Open **Places** for presets or tap **Play** for a sixteen-stop tour.
+Each fresh launch opens in full screen with the whole Mandelbrot set at 1×.
+Pinch or double tap anywhere to zoom. **Tap once** to bring up the controls
+and all 16 presets in **Places**. Tap the fractal again to hide the controls.
 
-[Download the Android APK](https://github.com/DJW1080/Mandelbrot-Mobile/releases/download/v0.3.0/Mandelbrot-0.3.0-Android.apk) · [Release notes](https://github.com/DJW1080/Mandelbrot-Mobile/releases/tag/v0.3.0)
+[Download the Android APK](https://github.com/DJW1080/Mandelbrot-Mobile/releases/download/v0.4.0/Mandelbrot-0.4.0-Android.apk) · [Release notes](https://github.com/DJW1080/Mandelbrot-Mobile/releases/tag/v0.4.0)
 
-![Whole Mandelbrot set in Free view with the Places browser in landscape](docs/Landscape.png)
+![Whole Mandelbrot set on launch in full screen](docs/FullScreen.png)
 
-[Portrait view](docs/Explorer.png) · [Studio controls](docs/Studio.png) · [Deep zoom](docs/DeepZoom.png) · [Julia picker](docs/Julia.png)
+[Controls and presets](docs/Landscape.png) · [Portrait view](docs/Explorer.png) · [Studio controls](docs/Studio.png) · [Deep zoom](docs/DeepZoom.png) · [Julia picker](docs/Julia.png)
 
-## Install version 0.3.0
+## Install version 0.4.0
 
-Open `Mandelbrot-0.3.0-Android.apk` on an Android 8.0 or newer device.
+Open `Mandelbrot-0.4.0-Android.apk` on an Android 8.0 or newer device.
 If you have the previous test APK, install this update over it to keep
 your bookmarks and last view.
 Android may ask you to allow installation from the app opening the file.
-This preview uses the same development signing key as versions 0.1.0 and 0.2.0.
+This preview uses the same development signing key as versions 0.1.0 through 0.3.0.
 
 The app works offline. It needs no account or storage permission. The current
 view and named bookmarks live in the app's private preferences. Uninstalling
@@ -51,7 +51,8 @@ the app removes them. Exported images stay in the location you choose.
 - Tap the download arrow to render a clean PNG with a 2,160-pixel long edge.
   Choose the destination in Android's file picker. The picture uses the
   preview aspect ratio and the selected sampling quality.
-- Tap the expand icon for full screen. Tap the image once to return.
+- The expand icon also hides the controls. Tap the fractal once or press
+  Back to reveal the controls and presets without resetting your zoom.
 
 ## Studio and screen saver
 
@@ -123,7 +124,9 @@ The [panned view](docs/DeepZoom.png) at 2 × 10¹⁰⁰⁸× exported as a
 2,160 × 1,707 PNG. Upgrading from 0.2.0 to 0.3.0 opened the whole set
 and kept the previous 10⁴⁰⁰× view and bookmark in **Saved**.
 
-For 0.3.0, all 28 JVM tests and the native suite passed. Android lint
+Version 0.4.0 opened full screen in portrait and landscape. One tap revealed
+the controls and presets, and a double tap zoomed while staying full screen.
+All 29 JVM tests and the native suite passed. Android lint
 reported no issues. JVM tests cover camera motion, framing, timing, reference orbits and
 coordinates with more than 1,000 decimal places. Native tests check the four
 formulas, 13 palettes, reference escape counts, rebasing, sampling and row

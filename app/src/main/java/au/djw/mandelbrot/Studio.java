@@ -211,11 +211,11 @@ final class Studio {
 
     private void help() {
         host.present(new AlertDialog.Builder(host).setTitle("How to explore")
-            .setMessage("Drag to move, pinch to zoom, or double tap to zoom in. Choose Whole set in Places to start again.\n\n"
+            .setMessage("Tap the fractal once to show or hide controls and presets. Drag to move, pinch to zoom, or double tap to zoom in.\n\n"
                 + "Choose a preset in Places or tap Play for a guided tour. Find your last view in Saved.\n\n"
                 + "In Free view, slide right to zoom in or left to zoom out. Release and repeat to keep going. Use Coordinates & zoom to enter an exact point.\n\n"
                 + "Hold a point on the Mandelbrot set to see its Julia set. Drag on the small map to change the parameter.\n\n"
-                + "Tap the bookmark to keep a view or the download arrow to save a PNG. Tap the full-screen image once to return.\n\n"
+                + "Tap the bookmark to keep a view or the download arrow to save a PNG. Choose Whole set in Places to start again.\n\n"
                 + "Select Mandelbrot tour in Android’s screen saver settings to play the tour while idle.")
             .setPositiveButton("Done",null).create());
     }

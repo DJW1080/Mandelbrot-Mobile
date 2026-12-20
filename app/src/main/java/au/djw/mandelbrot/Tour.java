@@ -110,18 +110,28 @@ final class Tour {
         seek(next % 1);
     }
 
-    static double fit(double aspect) { return Math.max(.6, aspect * 9 / 16); }
+    // In full screen, leave a small margin around the antenna and both
+    // poles. Use the same projection for rendering and gesture coordinates.
+    private double fit(double aspect, boolean fullScreen) {
+        if (fullScreen && formula == 0) return Math.max(.48, aspect * .45);
+        return Math.max(.6, aspect * 9 / 16);
+    }
     static double clamp(double v, double min, double max) { return Math.max(min, Math.min(v, max)); }
     static double speedAt(int progress) { return .01 * Math.pow(200, progress / 1000.0); }
     int speedProgress() { return (int)Math.round(Math.log(speed / .01) / Math.log(200) * 1000); }
 
-    /** Move the point under the old centroid to the new one. Units are viewport widths. */
     void transform(double aspect, double oldX, double oldY, double newX, double newY, double factor) {
+        transform(aspect, false, oldX, oldY, newX, newY, factor);
+    }
+
+    /** Move the point under the old centroid to the new one. Units are viewport widths. */
+    void transform(double aspect, boolean fullScreen, double oldX, double oldY,
+                   double newX, double newY, double factor) {
         if (!(factor > 0 && Double.isFinite(factor))) return;
         manual = true;
         BigDecimal before = span;
         span = before.divide(valueOf(factor), WIDTH_PRECISION).min(WIDEST);
-        BigDecimal fit = valueOf(fit(aspect));
+        BigDecimal fit = valueOf(fit(aspect, fullScreen));
         // Add displacements without rounding the centre. In particular, an
         // off-centre pinch can move the 500th decimal place of a number near 1.
         x = x.add(before.multiply(valueOf(oldX)).subtract(span.multiply(valueOf(newX))).multiply(fit));
@@ -164,9 +174,11 @@ final class Tour {
         return deep() ? Math.max(limit, place % 2 == 1 ? 2048 : 1024) : limit;
     }
 
-    Frame frame(double aspect) {
+    Frame frame(double aspect) { return frame(aspect, false); }
+
+    Frame frame(double aspect, boolean fullScreen) {
         return new Frame(place, formula, palette, iterationCount(), SAMPLES[quality], x, y,
-                span.multiply(valueOf(fit(aspect))), phase, juliaX, juliaY, deep() && !manual);
+                span.multiply(valueOf(fit(aspect, fullScreen))), phase, juliaX, juliaY, deep() && !manual);
     }
 
     String title() {
