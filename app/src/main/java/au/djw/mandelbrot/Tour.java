@@ -11,7 +11,7 @@ final class Tour {
     record Place(String name, String caption, double x, double y, double start, double end) {}
     // Stable storage IDs match the Windows edition and the native reference orbits.
     static final Place[] PLACES = {
-        new Place("Whole set", "Hold anywhere to zoom in.", -1.76, 0, 6, .14),
+        new Place("Whole set", "Hold to zoom, slide to steer.", -1.76, 0, 6, .14),
         new Place("Miniature Mandelbrot", "A small copy on the antenna.", -1.76, 0, .14, .046),
         new Place("Deep star", "Six rays studded with smaller stars.", .4245127190500397, .20753022816674532, 4e-13, 4e-15),
         new Place("Pinwheel", "Curled spokes around a fine hub.", .3842204298836765, .09842538008758565, 1.2e-27, 1.2e-29),

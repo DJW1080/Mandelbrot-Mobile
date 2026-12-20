@@ -251,7 +251,7 @@ public final class MainActivity extends Activity {
         int visibility = fullScreen ? View.GONE : View.VISIBLE;
         canvas.setContentDescription((fullScreen
                 ? "Fractal. Tap for controls and presets. " : "Fractal. Tap for full screen. ")
-                + "Hold to zoom in and release to stop. Drag to pan, pinch or double tap to zoom.");
+                + "Hold to zoom in, slide to steer, and lift to stop. Drag to pan, pinch or double tap to zoom.");
         header.setVisibility(visibility);
         player.setVisibility(visibility);
         browser.panel.setVisibility(visibility);

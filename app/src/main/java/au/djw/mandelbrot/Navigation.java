@@ -6,7 +6,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
-/** A stationary hold zooms about the initial contact. A drag or pinch takes over directly. */
+/** Drag to pan, or hold first and then slide to steer the continuous zoom. */
 final class Navigation extends GestureDetector.SimpleOnGestureListener
         implements View.OnTouchListener, Runnable {
     private enum Gesture { IDLE, PENDING, MOVING, HOLDING, DOUBLE_TAP }
@@ -51,8 +51,8 @@ final class Navigation extends GestureDetector.SimpleOnGestureListener
         if (gesture != Gesture.HOLDING) return;
         long now = SystemClock.uptimeMillis();
         if (now > lastFrame) {
-            // Reuse the pinch transform with a stationary centroid. Even
-            // below double range the same complex point stays under the finger.
+            // Use the latest position for both ends of this frame's transform.
+            // Using the previous position as the start would drag the image.
             host.transform(lastX, lastY, lastX, lastY, Tour.holdFactor(now - lastFrame));
             lastFrame = now;
         }
@@ -89,7 +89,14 @@ final class Navigation extends GestureDetector.SimpleOnGestureListener
             if (holding()) cancel();
             gesture = Gesture.MOVING;
         }
-        if (gesture == Gesture.HOLDING) return true;
+        if (holding()) {
+            if (action == MotionEvent.ACTION_MOVE) {
+                // The canvas keeps receiving moves even outside its bounds.
+                lastX = Tour.clamp(e.getX(), 0, v.getWidth());
+                lastY = Tour.clamp(e.getY(), 0, v.getHeight());
+            }
+            return true;
+        }
 
         int skip = action == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1;
         int count = e.getPointerCount() - (skip >= 0 ? 1 : 0);

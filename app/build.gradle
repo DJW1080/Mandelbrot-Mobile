@@ -11,8 +11,8 @@ android {
         applicationId 'au.djw.mandelbrot'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '0.5.0'
+        versionCode 6
+        versionName '0.6.0'
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
         }
@@ -36,4 +36,8 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+
+    // Only the on-device gesture tests use Android's built-in test runner.
+    def optional = "${android.sdkDirectory}/platforms/android-${android.compileSdk}/optional"
+    androidTestCompileOnly files("$optional/android.test.base.jar", "$optional/android.test.runner.jar")
 }

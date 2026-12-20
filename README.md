@@ -1,23 +1,23 @@
 # Mandelbrot for Android
 
 Each fresh launch opens in full screen with the whole Mandelbrot set at 1×.
-**Press and hold anywhere to zoom in. Lift your finger to stop.**
+**Hold to zoom in. Slide your finger to steer. Lift to stop.**
 Tap once to bring up the controls and all 16 presets in **Places**.
 Tap the fractal again to hide the controls.
 
-[Download the Android APK](https://github.com/DJW1080/Mandelbrot-Mobile/releases/download/v0.5.0/Mandelbrot-0.5.0-Android.apk) · [Release notes](https://github.com/DJW1080/Mandelbrot-Mobile/releases/tag/v0.5.0)
+[Download the Android APK](https://github.com/DJW1080/Mandelbrot-Mobile/releases/download/v0.6.0/Mandelbrot-0.6.0-Android.apk) · [Release notes](https://github.com/DJW1080/Mandelbrot-Mobile/releases/tag/v0.6.0)
 
 ![Whole Mandelbrot set on launch in full screen](docs/FullScreen.png)
 
 [Hold to zoom](docs/HoldZoom.png) · [Controls and presets](docs/Landscape.png) · [Portrait view](docs/Explorer.png) · [Studio controls](docs/Studio.png) · [Deep zoom](docs/DeepZoom.png) · [Julia picker](docs/Julia.png)
 
-## Install version 0.5.0
+## Install version 0.6.0
 
-Open `Mandelbrot-0.5.0-Android.apk` on an Android 8.0 or newer device.
+Open `Mandelbrot-0.6.0-Android.apk` on an Android 8.0 or newer device.
 If you have the previous test APK, install this update over it to keep
 your bookmarks and last view.
 Android may ask you to allow installation from the app opening the file.
-This preview uses the same development signing key as versions 0.1.0 through 0.4.0.
+This preview uses the same development signing key as versions 0.1.0 through 0.5.0.
 
 The app works offline. It needs no account or storage permission. The current
 view and named bookmarks live in the app's private preferences. Uninstalling
@@ -25,12 +25,12 @@ the app removes them. Exported images stay in the location you choose.
 
 ## Explore
 
-- Hold a point on the fractal to zoom in continuously. Once Android
-  recognises the long press, magnification doubles about once per second.
-  The original point stays under your finger. In full screen, a zoom
-  readout appears during the hold. Release to stop, or put a second finger
-  down to switch to pinch zoom.
-- Drag the fractal to pan. Pinch or double tap to zoom around your fingers.
+- Hold a point on the fractal until the zoom starts. Slide your finger
+  along an edge to follow it as new details appear. Stop moving your
+  finger and the zoom continues at that spot. Lift to stop or put a second
+  finger down to pinch. Magnification doubles about once per second and
+  appears at the top of the screen during a full-screen hold.
+- Drag straight away to pan. Pinch or double tap to zoom around your fingers.
   In **Free view**, slide right to zoom in or left to zoom out. Each full
   stroke from the middle changes magnification by a factor of 10,000.
   Release to recentre the slider and repeat as often as you like. The side
@@ -117,6 +117,10 @@ Install `app/build/outputs/apk/debug/app-debug.apk` on a test device.
 The project builds arm64-v8a, armeabi-v7a and x86_64. For an unsigned
 release build use `./gradlew assembleRelease`.
 
+Run `./gradlew connectedDebugAndroidTest` on an unlocked test device to
+check steering, release and ordinary panning. If Android shows its
+full-screen tip on first launch, dismiss it before running the tests.
+
 On Linux, `./verify.sh` also compiles and runs the portable native tests
 with a host C++17 compiler and builds both APK variants. It picks up
 `.tools/env.sh` if the local SDK setup is present. The source archive
@@ -133,9 +137,13 @@ and kept the previous 10⁴⁰⁰× view and bookmark in **Saved**.
 
 Version 0.4.0 opened full screen in portrait and landscape. One tap revealed
 the controls and presets, and a double tap zoomed while staying full screen.
-Version 0.5.0 adds continuous zoom and checks that an off-centre hold stays
-fixed even at 10¹⁰⁰⁰×. All 31 JVM tests and the native suite passed. Android lint
-reported no issues. JVM tests cover camera motion, framing, timing, reference orbits and
+Version 0.5.0 added continuous zoom. Version 0.6.0 lets you change the
+target during a hold. The Android gesture test checks that a single hold
+can move the zoom target twice, then stop on release. A separate test
+checks that dragging immediately still pans.
+
+All 31 JVM tests and the native suite passed. Android lint reported no
+issues. JVM tests cover camera motion, framing, timing, reference orbits and
 coordinates with more than 1,000 decimal places. Native tests check the four
 formulas, 13 palettes, reference escape counts, rebasing, sampling and row
 assembly. Physical ARM hardware, sustained battery use and actual idle
